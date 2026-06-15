@@ -1,0 +1,9 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+run.log
+results.tsv
+eval_traces/
+traces/
+results/

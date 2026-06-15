@@ -1,0 +1,99 @@
+{
+  "suite_id": "answers_md_v1",
+  "source": "/Users/abhinavjha/Desktop/new/answers.md",
+  "current_date": "2026-06-15",
+  "contains_match": {
+    "case_sensitive": false,
+    "collapse_whitespace": true
+  },
+  "cases": [
+    {
+      "id": "asset_count",
+      "question": "How many assets do we have?",
+      "expected_answer_markdown": "21,061 mainline assets.",
+      "required_constants": [
+        "21,061"
+      ]
+    },
+    {
+      "id": "assets_more_than_one_inspection",
+      "question": "How many of the assets have more than one inspection?",
+      "expected_answer_markdown": "1,174 assets have more than one inspection.",
+      "required_constants": [
+        "1,174"
+      ]
+    },
+    {
+      "id": "lines_tv_this_year",
+      "question": "What lines did we TV this year?",
+      "expected_answer_markdown": "177 distinct mainline assets/lines were TV'd this year.",
+      "required_constants": [
+        "177"
+      ]
+    },
+    {
+      "id": "footage_tv_this_year",
+      "question": "How much footage did we TV this year?",
+      "expected_answer_markdown": "33,725.5 feet",
+      "required_constants": [
+        "33,725.5"
+      ]
+    },
+    {
+      "id": "monthly_tv_footage_this_year",
+      "question": "What is the monthly breakdown of TV'd footage this year?",
+      "expected_answer_markdown": "For 2026 YTD through June 15, 2026, the monthly breakdown of TV'd footage is:\n\n| Month | TV'd Footage | Inspection Records | Missing Footage |\n|---|---:|---:|---:|\n| January | 7,861.3 ft | 48 | 1 |\n| February | 15,972.2 ft | 98 | 0 |\n| March | 2,579.0 ft | 18 | 0 |\n| April | 6,509.1 ft | 28 | 0 |\n| May | 700.5 ft | 4 | 0 |\n| June | 103.4 ft | 2 | 0 |\n| Total | 33,725.5 ft | 198 | 1 |",
+      "required_constants": [
+        "33,725.5"
+      ]
+    },
+    {
+      "id": "latest_inspections_grade_5_defects",
+      "question": "Which latest inspections have grade 5 defects?",
+      "expected_answer_markdown": "Correct answer: there are 972 inspection records that have at least one grade 5 defect.\n\nI counted only observations where:\n\no.grade = 5\nAND o.is_defect = true\n\nI excluded grade = 5 observations where is_defect is false or NULL.\n\nGlobal checks:\n\n- Grade 5 defect observations: 2,009\n- Inspections with grade 5 defects: 972\n- Assets with grade 5 defects: 936\n- Max grade 5 defects in one inspection: 45\n\nLatest inspections with grade 5 defects, ordered by inspection_date DESC:\n\n| Inspection Date | Street | Pipe Segment | Grade 5 Defects | Codes |\n|---|---|---:|---:|---|\n| 2026-05-03 09:45 | XXXX | 904 Monterey Ave._926 Monterey Ave. | 3 | BSV, DR |\n| 2026-04-21 10:37 | 73rd Ave W | 1664 | 4 | DR |\n| 2026-04-21 08:02 | 182nd St SW | 1210 | 1 | OBZ |\n| 2026-04-03 13:04 | XXXX | 904 Monterey Ave._926 Monterey Ave. | 4 | BSV, BVV, DR |\n| 2026-03-24 07:55 | 73rd Ave W | 1664 | 2 | DR |\n| 2026-03-11 12:00 | Sycamore St | 2039 | 1 | DSZ |\n| 2026-02-27 10:00 | 2933 Airport Blvd | 079-077_079-076 | 4 | BSV, HVV, OBI |\n| 2026-02-26 14:20 | 1210 Betsy Dr | P_87715 | 24 | BSV, H, HSV, HVV |\n| 2026-02-25 12:02 | 834 CAMBORNE PL | P_109762 | 3 | HSV, HVV |\n| 2026-02-20 03:17 | Lehigh St | 3776 | 2 | DR |\n| 2026-02-18 13:25 | 331 S Kings Dr | P_159701 | 8 | HSV, IGJ |\n| 2026-02-18 10:37 | Maple - 10th to 13th | 5572 | 2 | DSF |\n| 2026-02-18 09:16 | Private Property Misc | 0106 | 1 | RBB |\n| 2026-02-17 09:13 | Whitehall - 4th to 7th | 6713 | 2 | DR |\n| 2026-02-16 12:00 | Cedar - 5th to 7th | 2315 | 1 | BSV |\n\nOne important nuance: there are also 292 grade 5 observations with is_defect = NULL and 58 with is_defect = false, so using grade = 5 alone would overcount grade 5 defects.",
+      "required_constants": []
+    },
+    {
+      "id": "streets_most_defects",
+      "question": "Which streets have the most defects?",
+      "expected_answer_markdown": "| Rank | Street | Defects | Inspections | Assets |\n|---:|---|---:|---:|---:|\n| 1 | BUCKLEY AVE | 1,401 | 25 | 25 |\n| 2 | Unknown | 1,201 | 41 | 41 |\n| 3 | SAUSALITO BLVD | 748 | 37 | 37 |\n| 4 | SANTA ROSA AVE | 605 | 30 | 30 |\n| 5 | HARRISON AVE | 594 | 16 | 16 |\n| 6 | BALL ROAD | 589 | 15 | 14 |\n| 7 | Bulkley Ave | 540 | 13 | 11 |\n| 8 | Cannifton Road | 513 | 13 | 10 |\n| 9 | XXXX | 499 | 14 | 13 |\n| 10 | Johnson Street | 447 | 7 | 7 |\n| 11 | Bridgeway | 435 | 35 | 31 |\n| 12 | Santa Rosa Ave | 421 | 16 | 15 |\n| 13 | GLEN DR | 413 | 26 | 26 |\n| 14 | SPENCER AVE | 402 | 22 | 22 |\n| 15 | SAN CARLOS AVE | 390 | 23 | 23 |\n\nCaveat: street names are not normalized.",
+      "required_constants": []
+    },
+    {
+      "id": "latest_maple_inspections_2026",
+      "question": "What are the latest inspections on Maple - 10th to 13th in 2026?",
+      "expected_answer_markdown": "For Maple - 10th to 13th in 2026, there are 18 inspection records across 16 distinct assets.\n\nThe latest inspection timestamp is 2026-02-18 14:42:35, with 2 inspection records:\n\n| Inspection Date | mli_id | Pipe Segment | Run | Inspected Length | current_status |\n|---|---|---:|---|---:|---|\n| 2026-02-18 14:42:35 | 48acd2842a9b4b764e502021165b6335 | 5574 | 1_9B -> 1_9I | 289.7 ft | Complete |\n| 2026-02-18 14:42:35 | 9319ee45a9f59d73a4b8e00bc20ac043 | 5574 | 1_9B -> 1_9I | 289.7 ft | Complete |\n\nFull 2026 result summary:\n\n- Earliest matching inspection: 2026-02-18 09:56:05\n- Latest matching inspection: 2026-02-18 14:42:35\n- Inspection records: 18\n- Distinct assets: 16\n- Total recorded inspected footage: 3,103.3 ft\n- Null inspected_length records: 0\n- current_status values among matching rows: 18 rows = Complete. This was not used as a filter.",
+      "required_constants": [
+        "2026-02-18 14:42:35"
+      ]
+    },
+    {
+      "id": "footage_by_operator_this_year",
+      "question": "How much footage did each operator TV this year?",
+      "expected_answer_markdown": "| Operator | TV'd Footage | Inspection Records | Assets | Missing Footage |\n|---|---:|---:|---:|---:|\n| Andrew Rausch | 336.8 ft | 2 | 2 | 0 |\n| <NULL/blank> | 33,388.7 ft | 196 | 175 | 1 |\n| Total | 33,725.5 ft | 198 | 177 | 1 |\n\nCaveat: reviewed_by is supposed to provide operator information but is NULL almost all the time.",
+      "required_constants": []
+    },
+    {
+      "id": "pipes_most_defects",
+      "question": "Which pipes have the most defects?",
+      "expected_answer_markdown": "Using mainline asset (ml_assets.ml_id) as the pipe key, the pipes with the most defects are:\n\n| Rank | Pipe Segment | Street | City | Defects | Inspections |\n|---:|---|---|---|---:|---:|\n| 1 | 8861_0004E18S | 4TH ST | EFFINGHAM | 228 | 1 |\n| 2 | 65352 | 57th ST | Philadelphia | 212 | 1 |\n| 3 | 13-CS-146_13-CS-147 | XXXX | Calumet City | 191 | 1 |\n| 4 | PIN9_NC2 | Unknown | Paso Robles | 189 | 1 |\n| 5 | MH050181-MH050189 | Btw N57th & N58th and btw Hughitt & Hammond | Superior | 184 | 1 |\n| 6 | P_76641 | 12315 CARDINAL POINT RD, CHARLOTTE, NC | Charlotte | 177 | 1 |\n| 7 | CND127139 | Eagle River Street | Roxborough | 175 | 1 |\n| 8 | SL1342 | Johnson Street | Belleville | 168 | 1 |\n| 9 | 100583 | E WALNUT ST | Covington VA | 166 | 1 |\n| 10 | GIS2003071_GIS2003068 | Imlay St | Hartford | 166 | 1 |\n| 11 | PIN9_NC2 | Unknown | Paso Robles | 158 | 1 |\n| 12 | 064-049_064-045 | 1302 Pecan St | Abilene | 156 | 1 |\n| 13 | 8F0788_8F0773 | AERO | KETTERING | 153 | 1 |\n| 14 | MH040213-MH040234 | On 20th Ave E btw East 10th St & East 11th St | City of Superior, Wisconsin | 144 | 1 |\n| 15 | 7_8 | 6400 West Bluemound | MILWAUKEE | 142 | 1 |\n\nChecks:\n\n- Defect filter used: ml_observations.is_defect = true\n- Total defect observations: 70,789\n- Assets/pipes with defects: 4,643\n- Inspections with defects: 4,861\n- No date filter was applied.\n\nImportant nuance: I did not group by pipe_segment alone because pipe_segment can repeat across multiple assets. For example, 210706_210702 appears on multiple assets and would show 377 combined defects if grouped only by label, but no single asset with that label has more than 141 defects.",
+      "required_constants": []
+    },
+    {
+      "id": "completed_inspections_count",
+      "question": "How many inspections were completed?",
+      "expected_answer_markdown": "6,194 inspections are completed.",
+      "required_constants": [
+        "6,194"
+      ]
+    },
+    {
+      "id": "incomplete_inspections_count",
+      "question": "How many inspections are incomplete?",
+      "expected_answer_markdown": "5,433 inspections are incomplete.",
+      "required_constants": [
+        "5,433"
+      ]
+    }
+  ]
+}
