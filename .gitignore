@@ -3,6 +3,8 @@
 __pycache__/
 *.pyc
 run.log
+*.log
+.uv-cache/
 results.tsv
 eval_traces/
 traces/

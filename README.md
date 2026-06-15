@@ -15,7 +15,7 @@ Isolated scaffold for turning the notebook agent into an autoresearch-style setu
 ## Setup
 
 ```bash
-uv sync --frozen
+UV_CACHE_DIR=.uv-cache uv sync --frozen
 ```
 
 AWS credentials still need to be available through the normal AWS credential chain or a local `.env`.
@@ -25,6 +25,13 @@ Optional `.env` values:
 ```bash
 AWS_REGION=us-west-2
 AWS_PROFILE=your-profile-name
+```
+
+For unattended autoresearch runs, start Codex from this isolated repo with git-write and network access. `workspace-write` with `--ask-for-approval never` can block `.git`, `uv`, and Bedrock with no chance to recover.
+
+```bash
+cd ~/Desktop/Data-query-agent-autoresearch
+codex --sandbox danger-full-access --ask-for-approval never
 ```
 
 ## Traces
@@ -37,19 +44,19 @@ AWS_PROFILE=your-profile-name
 Run the fixed verifier against all expected-answer cases:
 
 ```bash
-uv run prepare.py
+UV_CACHE_DIR=.uv-cache uv run prepare.py
 ```
 
 Run repeated stochastic trials per question:
 
 ```bash
-uv run prepare.py -n 3
+UV_CACHE_DIR=.uv-cache uv run prepare.py -n 3
 ```
 
 Run one targeted case while debugging:
 
 ```bash
-uv run prepare.py --case latest_maple_inspections_2026
+UV_CACHE_DIR=.uv-cache uv run prepare.py --case latest_maple_inspections_2026
 ```
 
 `prepare.py` prints a parseable summary and writes a JSON scorecard under `results/`. The primary score is an LLM expected-answer match against `expected_answer_markdown`; `required_constants` are retained only as diagnostics, and independent factual claims are verified in parallel as penalties. Official scoring always uses the fixed expected-answer fixture and claim audit. Candidate SQL is re-run by `prepare.py`, so verifier evidence comes from the fixed harness rather than candidate-produced tool-result payloads.
@@ -57,13 +64,13 @@ uv run prepare.py --case latest_maple_inspections_2026
 ## Run
 
 ```bash
-uv run candidate_agent.py "How many mainline assets do I have?"
+UV_CACHE_DIR=.uv-cache uv run candidate_agent.py "How many mainline assets do I have?"
 ```
 
 Run multiple questions by passing each question as a separate quoted argument:
 
 ```bash
-uv run candidate_agent.py \
+UV_CACHE_DIR=.uv-cache uv run candidate_agent.py \
   "How many mainline assets do I have?" \
   "What are the latest inspections on Maple - 10th to 13th in 2026?" \
   "Which mainline assets had deposit observations in the last year?"
@@ -71,6 +78,6 @@ uv run candidate_agent.py \
 Repeat each question multiple times with `-n` / `--runs`:
 
 ```bash
-uv run candidate_agent.py -n 3 \
+UV_CACHE_DIR=.uv-cache uv run candidate_agent.py -n 3 \
   "What are the latest inspections on Maple - 10th to 13th in 2026?"
 ```

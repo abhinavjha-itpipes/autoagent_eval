@@ -6,10 +6,25 @@ The setup is adapted from Karpathy's `autoresearch`: one fixed evaluator, one mu
 
 ## Setup
 
-To set up a new experiment, work with the user to:
+Before starting, make sure the process has the permissions needed for unattended experiments:
 
-1. **Agree on a run tag**: propose a tag based on today's date (e.g. `jun15`). The branch `autoresearch/<tag>` must not already exist. This is a fresh run.
-2. **Create the branch**: `git checkout -b autoresearch/<tag>` from the current base branch.
+- It must be able to write inside this repo, including `.git`, because the loop depends on branches, commits, and resets.
+- It must have outbound network access to AWS Bedrock.
+- It should use a project-local uv cache by prefixing eval commands with `UV_CACHE_DIR=.uv-cache`.
+
+For unattended Codex runs from this isolated repo, launch with enough permissions for git writes and Bedrock calls. For example:
+
+```bash
+cd ~/Desktop/Data-query-agent-autoresearch
+codex --sandbox danger-full-access --ask-for-approval never
+```
+
+Do not launch unattended autoresearch with `--sandbox workspace-write --ask-for-approval never`: that mode can block `.git` writes, `uv` cache writes outside the workspace, and Bedrock network calls with no way to request approval.
+
+To set up a new experiment:
+
+1. **Choose a run tag**: use a tag based on today's date (e.g. `jun15`). If the user supplied a tag, use that. The branch `autoresearch-<tag>` must not already exist. This is a fresh run.
+2. **Create the branch**: `git checkout -b autoresearch-<tag>` from the current base branch.
 3. **Read the in-scope files**. The repo is small. Read these files for full context:
    - `README.md` - repository context.
    - `prepare.py` - fixed verifier, verifier-side SQL re-execution, expected-answer matching, claim audit, scoring. Do not modify.
@@ -18,22 +33,32 @@ To set up a new experiment, work with the user to:
    - `domain_knowledge.md` - fixed domain context. Do not modify.
 4. **Verify data exists**: check that `parquet_files/` contains `ml_assets.parquet`, `ml_inspections.parquet`, `ml_observations.parquet`, and `media_map.parquet`. If not, tell the human the isolated data snapshot is incomplete.
 5. **Initialize results.tsv**: create `results.tsv` with just the header row if it does not exist. The baseline will be recorded after the first run.
-6. **Confirm and go**: confirm setup looks good.
+6. **Run preflight checks**:
 
-Once you get confirmation, kick off the experimentation.
+```bash
+UV_CACHE_DIR=.uv-cache uv run python -m py_compile candidate_agent.py prepare.py
+UV_CACHE_DIR=.uv-cache uv run prepare.py --help
+UV_CACHE_DIR=.uv-cache uv run python -c "import socket; socket.getaddrinfo('bedrock-runtime.us-west-2.amazonaws.com', 443); print('bedrock dns ok')"
+```
+
+The Bedrock DNS preflight catches sandbox/network blocks before an expensive eval run. It does not prove credentials or model permissions. The first real baseline validates Bedrock invocation; credential-chain, permission, DNS, network, or sandbox failures there are hard blockers.
+
+7. **Go**: if the user explicitly asked to kick off an experiment, do not ask for another confirmation after setup succeeds.
+
+If branch creation, commits, uv execution, local data loading, or Bedrock network access is blocked, stop immediately and report the blocker. Do not continue on `main`, do not run unofficial baselines, and do not make candidate edits until the environment can run the real loop.
 
 ## Experimentation
 
 Each experiment runs the candidate data agent against a fixed verifier. The command is:
 
 ```bash
-uv run prepare.py
+UV_CACHE_DIR=.uv-cache uv run prepare.py
 ```
 
 For focused question-wise work, use a single case and repeated runs as needed:
 
 ```bash
-uv run prepare.py --case <case_id> -n 3 > run.log 2>&1
+UV_CACHE_DIR=.uv-cache uv run prepare.py --case <case_id> -n 3 > run.log 2>&1
 ```
 
 Repeated runs estimate stochastic performance for the same question before and after a candidate change. Use more repeats when the signal is noisy or the expected improvement is subtle; do not pay that cost mechanically for every idea.
@@ -118,7 +143,7 @@ Do not commit `results.tsv`; leave it untracked.
 
 ## Focused Experiment Loop
 
-The experiment runs on a dedicated branch (e.g. `autoresearch/jun15`).
+The experiment runs on a dedicated branch (e.g. `autoresearch-jun15`). Do not run experiments directly on `main`.
 
 Prefer focused experiments over broad, unfocused edits. A focused experiment can be one question, a small group of related questions, or a regression check. Do not read a large pile of traces and then make many unrelated changes at once. If multiple traces suggest different problems, pick one hypothesis to test first.
 
@@ -128,14 +153,14 @@ Default workflow:
 2. Establish a focused baseline:
 
 ```bash
-uv run prepare.py --case <case_id> -n 3 > baseline.log 2>&1
+UV_CACHE_DIR=.uv-cache uv run prepare.py --case <case_id> -n 3 > baseline.log 2>&1
 ```
 
 3. Inspect the Markdown trace and JSON scorecard. Identify the single most important behavior to improve. Do not edit before reading the evidence.
 4. If the baseline is noisy, surprising, or the proposed change is small enough that variance could hide it, run the same baseline again or increase repeats:
 
 ```bash
-uv run prepare.py --case <case_id> -n 6 > baseline_confirm.log 2>&1
+UV_CACHE_DIR=.uv-cache uv run prepare.py --case <case_id> -n 6 > baseline_confirm.log 2>&1
 ```
 
 5. Write a brief hypothesis in your working notes. It can be short, but it must connect a trace-observed behavior to one coherent change.
@@ -144,7 +169,7 @@ uv run prepare.py --case <case_id> -n 6 > baseline_confirm.log 2>&1
 8. Run the same focus again, using roughly the same repeat count as the baseline:
 
 ```bash
-uv run prepare.py --case <case_id> -n 3 > run.log 2>&1
+UV_CACHE_DIR=.uv-cache uv run prepare.py --case <case_id> -n 3 > run.log 2>&1
 ```
 
 9. Read the summary and scorecard:
@@ -158,14 +183,14 @@ grep -E "^(score:|expected_match:|constants_diag:|claim_penalty:|false_claims:|u
 12. If the result is close, noisy, or trades one failure for another, confirm with more repeats before deciding:
 
 ```bash
-uv run prepare.py --case <case_id> -n 6 > run_confirm.log 2>&1
+UV_CACHE_DIR=.uv-cache uv run prepare.py --case <case_id> -n 6 > run_confirm.log 2>&1
 ```
 
 13. If the new result is equal or worse, or it introduces serious false claims, reset back to the previous best commit.
 14. Once a change looks good for the focused case, run a small regression check on previously completed cases or a small mixed set:
 
 ```bash
-uv run prepare.py --case <previous_case_id> -n 2 > regression.log 2>&1
+UV_CACHE_DIR=.uv-cache uv run prepare.py --case <previous_case_id> -n 2 > regression.log 2>&1
 ```
 
 15. If regressions are acceptable, move to the next focus. If not, revert or refine.
@@ -177,7 +202,7 @@ The idea is that you are an autonomous researcher trying things out. If they wor
 Run the whole suite periodically, not after every tiny change:
 
 ```bash
-uv run prepare.py -n 1 > full_suite.log 2>&1
+UV_CACHE_DIR=.uv-cache uv run prepare.py -n 1 > full_suite.log 2>&1
 ```
 
 Use full-suite checks to catch broad regressions. Do not overfit the candidate to a single question at the expense of the rest of the suite.
@@ -243,5 +268,7 @@ Then make one coherent change and run the focused eval. If the trace suggests se
 ## NEVER STOP
 
 Once the experiment loop has begun (after the initial setup), do NOT pause to ask the human if you should continue. Do NOT ask "should I keep going?" or "is this a good stopping point?". The human might be asleep, or gone from a computer and expects you to continue working indefinitely until you are manually stopped. You are autonomous. If you run out of ideas, think harder. Re-read the traces, scorecards, expected answers, and candidate code. Try simplification, ablation, or a different failure cluster. The loop runs until the human interrupts you.
+
+Exception: if the environment cannot create branches/commits, cannot run `uv`, cannot access local parquet data, or cannot reach Bedrock, this is not a research failure. Stop and report the environment blocker instead of pretending to continue.
 
 As an example use case, a user might leave you running while they sleep. If each experiment takes you ~5 minutes then you can run approx 12/hour, for a total of about 100 over the duration of the average human sleep. The user then wakes up to experimental results, all completed by you while they slept!
