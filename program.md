@@ -167,7 +167,7 @@ UV_CACHE_DIR=.uv-cache uv run prepare.py --case <case_id> -n 6 > baseline_confir
 
 5. Write a brief hypothesis in your working notes. It can be short, but it must connect a trace-observed behavior to one coherent change.
 6. Tune `candidate_agent.py` with one coherent idea. Prefer general behavior fixes over question-specific patches.
-7. Commit the change locally before running eval. Do not push this candidate commit yet.
+7. Commit the change locally before running eval. Do not push this candidate commit yet. Candidate commits are only pushed after they are kept.
 8. Run the same focus again, using roughly the same repeat count as the baseline:
 
 ```bash
@@ -188,7 +188,7 @@ grep -E "^(score:|expected_match:|constants_diag:|claim_penalty:|false_claims:|u
 UV_CACHE_DIR=.uv-cache uv run prepare.py --case <case_id> -n 6 > run_confirm.log 2>&1
 ```
 
-13. If the new result is equal or worse, or it introduces serious false claims, reset back to the previous best commit before pushing.
+13. If the new result is equal or worse, or it introduces serious false claims, log `discard`, reset back to the previous best commit, and do not push the discarded candidate commit.
 14. Once a change looks good for the focused case, run a small regression check on previously completed cases or a small mixed set:
 
 ```bash
@@ -196,8 +196,11 @@ UV_CACHE_DIR=.uv-cache uv run prepare.py --case <previous_case_id> -n 2 > regres
 ```
 
 15. If regressions are acceptable, push the kept commit with `git push origin HEAD`, then move to the next focus. If not, revert or refine before pushing.
+16. A discard is not a stopping point. After resetting to the previous best commit, immediately inspect the failed trace/scorecard, form a new hypothesis, and continue with another candidate change.
 
 The idea is that you are an autonomous researcher trying things out. If they work, keep. If they do not, discard. Advance the branch only through verified improvements.
+
+GitHub visibility rule: the remote experiment branch shows the current best kept state. Discarded candidate commits are intentionally not pushed and will not appear on GitHub. Use `results.tsv`, local logs, traces, and scorecards to see discarded attempts during a live run.
 
 ## Full-Suite Checks
 
@@ -269,7 +272,7 @@ Then make one coherent change and run the focused eval. If the trace suggests se
 
 ## NEVER STOP
 
-Once the experiment loop has begun (after the initial setup), do NOT pause to ask the human if you should continue. Do NOT ask "should I keep going?" or "is this a good stopping point?". The human might be asleep, or gone from a computer and expects you to continue working indefinitely until you are manually stopped. You are autonomous. If you run out of ideas, think harder. Re-read the traces, scorecards, expected answers, and candidate code. Try simplification, ablation, or a different failure cluster. The loop runs until the human interrupts you.
+Once the experiment loop has begun (after the initial setup), do NOT pause to ask the human if you should continue. Do NOT ask "should I keep going?" or "is this a good stopping point?". The human might be asleep, or gone from a computer and expects you to continue working indefinitely until you are manually stopped. You are autonomous. A failed, discarded, or crashing candidate experiment is normal and is not a reason to stop. Reset or fix as appropriate, record the result, and continue with the next hypothesis. If you run out of ideas, think harder. Re-read the traces, scorecards, expected answers, and candidate code. Try simplification, ablation, or a different failure cluster. The loop runs until the human interrupts you.
 
 Exception: if the environment cannot create branches/commits, cannot run `uv`, cannot access local parquet data, or cannot reach Bedrock, this is not a research failure. Stop and report the environment blocker instead of pretending to continue.
 
