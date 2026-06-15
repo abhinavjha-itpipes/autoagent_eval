@@ -9,6 +9,7 @@ The setup is adapted from Karpathy's `autoresearch`: one fixed evaluator, one mu
 Before starting, make sure the process has the permissions needed for unattended experiments:
 
 - It must be able to write inside this repo, including `.git`, because the loop depends on branches, commits, and resets.
+- It must have authenticated push access to the `origin` remote so the experiment branch and kept commits are visible on GitHub.
 - It must have outbound network access to AWS Bedrock.
 - It should use a project-local uv cache by prefixing eval commands with `UV_CACHE_DIR=.uv-cache`.
 
@@ -25,15 +26,16 @@ To set up a new experiment:
 
 1. **Choose a run tag**: use a tag based on today's date (e.g. `jun15`). If the user supplied a tag, use that. The branch `autoresearch-<tag>` must not already exist. This is a fresh run.
 2. **Create the branch**: `git checkout -b autoresearch-<tag>` from the current base branch.
-3. **Read the in-scope files**. The repo is small. Read these files for full context:
+3. **Publish the branch**: `git push -u origin autoresearch-<tag>`. If this fails, stop. The human expects to see the active experiment branch on GitHub.
+4. **Read the in-scope files**. The repo is small. Read these files for full context:
    - `README.md` - repository context.
    - `prepare.py` - fixed verifier, verifier-side SQL re-execution, expected-answer matching, claim audit, scoring. Do not modify.
    - `expected_answers.json` - fixed expected-answer fixture. Do not modify.
    - `candidate_agent.py` - the file you modify. Prompts, tool descriptions, tool behavior, SQL policy, answer behavior.
    - `domain_knowledge.md` - fixed domain context. Do not modify.
-4. **Verify data exists**: check that `parquet_files/` contains `ml_assets.parquet`, `ml_inspections.parquet`, `ml_observations.parquet`, and `media_map.parquet`. If not, tell the human the isolated data snapshot is incomplete.
-5. **Initialize results.tsv**: create `results.tsv` with just the header row if it does not exist. The baseline will be recorded after the first run.
-6. **Run preflight checks**:
+5. **Verify data exists**: check that `parquet_files/` contains `ml_assets.parquet`, `ml_inspections.parquet`, `ml_observations.parquet`, and `media_map.parquet`. If not, tell the human the isolated data snapshot is incomplete.
+6. **Initialize results.tsv**: create `results.tsv` with just the header row if it does not exist. The baseline will be recorded after the first run.
+7. **Run preflight checks**:
 
 ```bash
 UV_CACHE_DIR=.uv-cache uv run python -m py_compile candidate_agent.py prepare.py
@@ -43,9 +45,9 @@ UV_CACHE_DIR=.uv-cache uv run python -c "import socket; socket.getaddrinfo('bedr
 
 The Bedrock DNS preflight catches sandbox/network blocks before an expensive eval run. It does not prove credentials or model permissions. The first real baseline validates Bedrock invocation; credential-chain, permission, DNS, network, or sandbox failures there are hard blockers.
 
-7. **Go**: if the user explicitly asked to kick off an experiment, do not ask for another confirmation after setup succeeds.
+8. **Go**: if the user explicitly asked to kick off an experiment, do not ask for another confirmation after setup succeeds.
 
-If branch creation, commits, uv execution, local data loading, or Bedrock network access is blocked, stop immediately and report the blocker. Do not continue on `main`, do not run unofficial baselines, and do not make candidate edits until the environment can run the real loop.
+If branch creation, GitHub push, commits, uv execution, local data loading, or Bedrock network access is blocked, stop immediately and report the blocker. Do not continue on `main`, do not run unofficial baselines, and do not make candidate edits until the environment can run the real loop.
 
 ## Experimentation
 
@@ -165,7 +167,7 @@ UV_CACHE_DIR=.uv-cache uv run prepare.py --case <case_id> -n 6 > baseline_confir
 
 5. Write a brief hypothesis in your working notes. It can be short, but it must connect a trace-observed behavior to one coherent change.
 6. Tune `candidate_agent.py` with one coherent idea. Prefer general behavior fixes over question-specific patches.
-7. Commit the change before running eval.
+7. Commit the change locally before running eval. Do not push this candidate commit yet.
 8. Run the same focus again, using roughly the same repeat count as the baseline:
 
 ```bash
@@ -186,14 +188,14 @@ grep -E "^(score:|expected_match:|constants_diag:|claim_penalty:|false_claims:|u
 UV_CACHE_DIR=.uv-cache uv run prepare.py --case <case_id> -n 6 > run_confirm.log 2>&1
 ```
 
-13. If the new result is equal or worse, or it introduces serious false claims, reset back to the previous best commit.
+13. If the new result is equal or worse, or it introduces serious false claims, reset back to the previous best commit before pushing.
 14. Once a change looks good for the focused case, run a small regression check on previously completed cases or a small mixed set:
 
 ```bash
 UV_CACHE_DIR=.uv-cache uv run prepare.py --case <previous_case_id> -n 2 > regression.log 2>&1
 ```
 
-15. If regressions are acceptable, move to the next focus. If not, revert or refine.
+15. If regressions are acceptable, push the kept commit with `git push origin HEAD`, then move to the next focus. If not, revert or refine before pushing.
 
 The idea is that you are an autonomous researcher trying things out. If they work, keep. If they do not, discard. Advance the branch only through verified improvements.
 

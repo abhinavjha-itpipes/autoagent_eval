@@ -27,12 +27,14 @@ AWS_REGION=us-west-2
 AWS_PROFILE=your-profile-name
 ```
 
-For unattended autoresearch runs, start Codex from this isolated repo with git-write and network access. `workspace-write` with `--ask-for-approval never` can block `.git`, `uv`, and Bedrock with no chance to recover.
+For unattended autoresearch runs, start Codex from this isolated repo with git-write, GitHub push, and network access. `workspace-write` with `--ask-for-approval never` can block `.git`, `uv`, and Bedrock with no chance to recover.
 
 ```bash
 cd ~/Desktop/Data-query-agent-autoresearch
 codex --sandbox danger-full-access --ask-for-approval never
 ```
+
+The experiment protocol publishes the fresh `autoresearch-<tag>` branch to `origin` immediately, then pushes only candidate commits that survive the keep/discard checks.
 
 ## Traces
 
